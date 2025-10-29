@@ -1,0 +1,97 @@
+<div id="extension-code">
+  <script>
+    function htmz(frame) {
+      // ---------------------------------8<-----------------------------------
+      // Select
+      // ----------------------------------------------------------------------
+      // Hash is just a string, it's never sent to the server, and it
+      // can be overwritten without triggering a reload.
+      //
+      // Updating the hash and body of the request is a bit wonky, but
+      // it keeps the extension self-contained, minimizing disruption
+      // to other extensions.
+
+      const fragments = decodeURIComponent(frame.contentWindow.location.hash).split(" ");
+      frame.contentWindow.location.hash = fragments[0];
+      const q = fragments.slice(1).join(" "); // `li, .listitem` is valid
+
+      if (q) {
+        frame.contentDocument.body.replaceChildren(
+          ...frame.contentDocument.querySelectorAll(q || null)
+        );
+      }
+      // --------------------------------->8-----------------------------------
+
+      setTimeout(() => {
+        document
+          .querySelector(frame.contentWindow.location.hash || null)
+          ?.replaceWith(...frame.contentDocument.body.childNodes);
+      });
+    }
+  </script>
+  <iframe hidden name="htmz" onload="window.htmz(this)"></iframe>
+</div>
+
+<div id="extension-description">
+  <h2>select</h2>
+  <p><i>contributed by pablo repetto</i></p>
+  <p>
+    This extension allows displaying only the selected part of a response.
+  </p>
+  <p>
+    The hope is that this allows you to avoid creating special logic for serving
+    document fragments. If all goes well, you can serve a full,
+    free-standing page, and just pull out the data you need from htmz.
+  </p>
+  <p>
+    The normal behavior of <code class=code>#someid</code> is preserved,
+    but now we can append an arbitrary CSS selector which will be used to
+    filter the response.
+  </p>
+  <p>For example</p>
+  <ul>
+    <li>
+      <code class="code">#someid #thecontent</code>
+      selects only the element with id <code class="code">thecontent</code>
+    </li>
+    <li>
+      <code class="code">#someid p.myclass</code>
+      selects all <code class="code">p</code>'s
+      with class <code class="code">myclass</code>
+    </li>
+    <li>
+      <code class=code>#someid ol, ul</code>
+      selects all lists, both ordered and unordered
+    </li>
+  </ul>
+</div>
+
+<div>
+  <div id="game">
+    <a href="p1.html#game" target="htmz">Start</a>
+  </div>
+</div>
+
+<style>
+  .loader {
+    width: 2rem;
+    height: 2rem;
+    border: 0.25rem solid #f80;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    box-sizing: border-box;
+    animation: loader 1s linear infinite;
+  }
+  .loader * {
+    display: none;
+  }
+
+  @keyframes loader {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+</style>
